@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pitch Pompei Summer 2026 - Slides</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; font-family: Arial, sans-serif; cursor: default; }
+
+  /* ===== SHARED BACKGROUND ===== */
+  .slide {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #2A0F4E 0%, #6B1F6E 35%, #C2447A 60%, #FF7A50 85%, #FFC94B 100%);
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    z-index: 1;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  /* watermark, bottom-left, all slides */
+  .watermark {
+    position: fixed;
+    bottom: 14px;
+    left: 18px;
+    z-index: 9;
+    font-family: 'Courier New', monospace;
+    font-size: clamp(0.65rem, 1.4vw, 0.85rem);
+    color: #FFF5E6;
+    opacity: 0.22;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+
+
+  .scanlines { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px, rgba(255,255,255,0.04) 3px 4px); pointer-events: none; z-index: 5; }
+  .grid {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 62%;
+    background-image: linear-gradient(rgba(255,233,154,0.28) 1px, transparent 1px), linear-gradient(90deg, rgba(255,233,154,0.28) 1px, transparent 1px);
+    background-size: 46px 32px;
+    transform: perspective(260px) rotateX(62deg); transform-origin: bottom;
+    mask-image: linear-gradient(to top, black 0%, black 55%, transparent 100%);
+    animation: gridMove 4s linear infinite;
+  }
+  /* glowing horizon line where the grid meets the upper scene */
+  .grid::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -10%; right: -10%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #FFE9A8 20%, #FFC94B 50%, #FFE9A8 80%, transparent);
+    box-shadow: 0 0 24px 4px rgba(255,200,100,0.55);
+    transform: scaleX(1.4);
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 0 32px; }
+  }
+
+  .content {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    padding: 8vh 6vw;
+    width: 100%;
+  }
+
+  /* ===== SUN (shared, original connected-ray style) ===== */
+  .sun-pos {
+    position: absolute;
+    z-index: 2;
+    animation: floatY 6s ease-in-out infinite;
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  .sun {
+    width: 100%;
+    height: 100%;
+    display: block;
+    animation: spin 30s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .sun .face-group { animation: counterspin 30s linear infinite; transform-origin: 100px 100px; }
+  @keyframes counterspin { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+
+  /* per-slide sun placements (varied positions/sizes) */
+  #slide-title .sun-pos     { top: 6%;  right: 8%;  width: clamp(120px, 22vw, 260px); height: clamp(120px, 22vw, 260px); animation-duration: 7s; }
+  #slide-countdown .sun-pos { top: 4%;  left: 50%;  transform: translateX(-50%); width: clamp(140px, 28vw, 320px); height: clamp(140px, 28vw, 320px); margin: 0 auto 4vh; position: relative; }
+  #slide-listo .sun-pos     { bottom: 8%; left: 6%;  width: clamp(130px, 24vw, 280px); height: clamp(130px, 24vw, 280px); animation-duration: 5s; }
+  #slide-volvemos .sun-pos  { top: 10%; right: 10%; width: clamp(120px, 22vw, 260px); height: clamp(120px, 22vw, 260px); animation-duration: 8s; }
+  #slide-final .sun-pos     { top: 8%;  left: 8%;   width: clamp(130px, 24vw, 280px); height: clamp(130px, 24vw, 280px); animation-duration: 6.5s; }
+
+  /* ===== TYPOGRAPHY ===== */
+  .title-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 900;
+    color: #FFF5E6;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    line-height: 1.1;
+  }
+  .accent-text {
+    font-family: 'Brush Script MT', cursive;
+    font-style: italic;
+    color: #FFE28A;
+  }
+  .label-text {
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #FFE9A8;
+    opacity: 0.85;
+  }
+
+  /* ===== SLIDE 0: TITLE ===== */
+  #slide-title .title-text { font-size: clamp(2.4rem, 9vw, 5.5rem); }
+  #slide-title .accent-text { font-size: clamp(2.2rem, 8vw, 5rem); display: block; margin-top: 1vh; }
+  #slide-title .label-text { margin-top: 5vh; font-size: clamp(0.85rem, 2.2vw, 1.2rem); }
+
+  /* ===== SLIDE 1: CUENTA ATRÁS (CLOCK) ===== */
+  #slide-countdown .label-text { font-size: clamp(0.8rem, 2vw, 1.2rem); }
+
+  .timer-btn {
+    font-family: 'Courier New', monospace;
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: #FFC94B;
+    color: #2A0F4E;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.4s ease, transform 0.2s ease;
+  }
+  .timer-btn:active { transform: scale(0.96); }
+  .timer-controls.hidden { opacity: 0; pointer-events: none; }
+  .timer-controls { transition: opacity 0.6s ease, transform 0.6s ease; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .timer-controls.hidden { transform: translateY(20px); }
+  /* elements tagged auto-hide follow the same fade timing as the nav dock */
+  .auto-hide.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
+
+  .timer-btn.secondary {
+    background: rgba(255,255,255,0.12);
+    color: #FFF5E6;
+    border: 2px solid #FFE9A8;
+  }
+
+  .flash-overlay {
+    position: fixed;
+    inset: 0;
+    background: #FFF5E6;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .flash-overlay.flash {
+    animation: flashPulse 1.4s ease-out 1;
+  }
+  @keyframes flashPulse {
+    0%   { opacity: 0.95; }
+    12%  { opacity: 0.15; }
+    24%  { opacity: 0.95; }
+    36%  { opacity: 0.15; }
+    48%  { opacity: 0.85; }
+    60%  { opacity: 0.1; }
+    100% { opacity: 0; }
+  }
+
+  #clockNumber.urgent { fill: #FF5A4D; }
+  #progressArc.urgent { stroke: #FF5A4D; }
+
+
+
+  /* ===== SLIDE 5: PITCH MODE ===== */
+  #slide-pitchmode {
+    background: linear-gradient(160deg, #2A0F4E 0%, #6B1F6E 35%, #C2447A 60%, #FF7A50 85%, #FFC94B 100%);
+    transition: background 1s linear, opacity 0.6s ease;
+  }
+  #slide-pitchmode .title-text { font-size: clamp(1.8rem, 6vw, 3.5rem); margin-bottom: 1vh; }
+  #slide-pitchmode .label-text { font-size: clamp(0.8rem, 2vw, 1.1rem); margin-bottom: 3vh; }
+
+  .pitch-display {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: clamp(3.5rem, 16vw, 9rem);
+    color: #FFF5E6;
+    letter-spacing: 0.05em;
+    text-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    margin: 2vh 0;
+    transition: color 1s linear;
+  }
+  .pitch-sub { font-family: 'Courier New', monospace; color: #FFE28A; font-size: clamp(0.9rem, 2.2vw, 1.3rem); margin-top: 1vh; letter-spacing: 0.1em; }
+
+  .pitch-input-row {
+    display: flex; gap: 10px; justify-content: center; align-items: center;
+    margin-bottom: 3vh; flex-wrap: wrap;
+  }
+  .pitch-input-row label { font-family: 'Courier New', monospace; color: #FFE9A8; font-size: clamp(0.75rem, 1.8vw, 1rem); text-transform: uppercase; letter-spacing: 0.08em; }
+  .pitch-input-row input {
+    width: 70px; text-align: center; font-family: 'Courier New', monospace; font-size: 1.2rem;
+    border-radius: 10px; border: 2px solid #FFE9A8; background: rgba(255,255,255,0.1); color: #FFF5E6; padding: 6px;
+  }
+
+  /* pitch mode sun mascot */
+  .pitch-sun-wrap {
+    position: absolute;
+    top: 6%;
+    right: 6%;
+    width: clamp(110px, 22vw, 220px);
+    height: clamp(110px, 22vw, 220px);
+    z-index: 2;
+    animation: floatY 6s ease-in-out infinite;
+  }
+  .pitch-sun-wrap .sun { animation: spin 30s linear infinite; }
+  .pitch-sun-wrap .face-group { animation: counterspin 30s linear infinite; transform-origin: 100px 100px; }
+
+  /* when very worried, sun shakes slightly and sweat drop animates */
+  .pitch-sun-wrap.shaking { animation: pitchShake 0.35s ease-in-out infinite, floatY 6s ease-in-out infinite; }
+  @keyframes pitchShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+  #pitchSweat {
+    animation: sweatDrip 1.2s ease-in infinite;
+    transform-box: fill-box;
+  }
+  #pitchSweat2 {
+    animation: sweatDrip 1.2s ease-in infinite;
+    animation-delay: 0.5s;
+    transform-box: fill-box;
+  }
+  @keyframes sweatDrip {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 0.75; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(18px); }
+  }
+
+
+  /* ===== SLIDE 2: ¿LISTO PARA LA AVENTURA? ===== */
+  #slide-listo .title-text { font-size: clamp(2.2rem, 8vw, 5rem); }
+  #slide-listo .accent-text { font-size: clamp(2rem, 7vw, 4.5rem); display: block; margin-top: 1vh; }
+  #slide-listo .label-text { margin-top: 4vh; font-size: clamp(0.8rem, 2vw, 1.1rem); }
+
+  /* ===== SLIDE 3: YA VOLVEMOS ===== */
+  #slide-volvemos .title-text { font-size: clamp(2rem, 7.5vw, 4.5rem); }
+  #slide-volvemos .label-text { margin-top: 3vh; font-size: clamp(0.8rem, 2vw, 1.1rem); }
+
+  /* floating zZz animation on the sleeping sun */
+  .zzz-letter {
+    animation: zzzFloat 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .zzz-1 { animation-delay: 0s; }
+  .zzz-2 { animation-delay: 0.3s; }
+  .zzz-3 { animation-delay: 0.6s; }
+  @keyframes zzzFloat {
+    0%   { opacity: 0.2; transform: translateY(6px) scale(0.85); }
+    30%  { opacity: 1;   transform: translateY(-2px) scale(1); }
+    60%  { opacity: 1;   transform: translateY(-8px) scale(1.05); }
+    100% { opacity: 0;   transform: translateY(-16px) scale(0.9); }
+  }
+
+  .pulse-dots span {
+    display: inline-block;
+    width: 0.6em; height: 0.6em;
+    background: #FFE28A;
+    border-radius: 50%;
+    margin: 0 0.15em;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  .pulse-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .pulse-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+
+  /* ===== SLIDE 4: TE VAMOS A EXTRAÑAR ===== */
+  #slide-final .title-text { font-size: clamp(2rem, 7.5vw, 4.5rem); }
+  #slide-final .accent-text { font-size: clamp(1.6rem, 5.5vw, 3.2rem); display: block; margin-top: 1.5vh; }
+  #slide-final .label-text { margin-top: 4vh; font-size: clamp(0.75rem, 1.8vw, 1rem); }
+
+  /* ===== NAV (auto-hides) ===== */
+  .nav {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+    background: rgba(0,0,0,0.4);
+    padding: 8px;
+    border-radius: 30px;
+    backdrop-filter: blur(6px);
+    opacity: 1;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .nav.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+    pointer-events: none;
+  }
+  .nav button {
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .nav button.active {
+    background: #FFC94B;
+    color: #2A0F4E;
+    border-color: #FFC94B;
+    font-weight: bold;
+  }
+  .nav button:hover { background: rgba(255,255,255,0.2); }
+
+  .nav button.test-btn {
+    background: rgba(143, 214, 255, 0.15);
+    border-color: #8FD6FF;
+    color: #8FD6FF;
+  }
+  .nav button.test-btn:hover { background: rgba(143, 214, 255, 0.3); }
+</style>
+</head>
+<body>
+
+<!-- ============ SLIDE 0: TITLE ============ -->
+<div class="slide active" id="slide-title">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+
+  <div class="sun-pos">
+    <svg class="sun" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="fg0" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="55%" stop-color="#FFD24C"/><stop offset="100%" stop-color="#F7B731"/></radialGradient>
+        <linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4665A"/><stop offset="100%" stop-color="#C0392B"/></linearGradient>
+      </defs>
+      <g fill="url(#fg0)">
+        <path d="M100,100 L94.0,8.0 Q100.0,-2.0 106.0,8.0 Z"/>
+        <path d="M100,100 L140.8,17.33 Q151.0,11.67 151.2,23.33 Z"/>
+        <path d="M100,100 L176.67,48.8 Q188.33,49.0 182.67,59.2 Z"/>
+        <path d="M100,100 L192.0,94.0 Q202.0,100.0 192.0,106.0 Z"/>
+        <path d="M100,100 L182.67,140.8 Q188.33,151.0 176.67,151.2 Z"/>
+        <path d="M100,100 L151.2,176.67 Q151.0,188.33 140.8,182.67 Z"/>
+        <path d="M100,100 L106.0,192.0 Q100.0,202.0 94.0,192.0 Z"/>
+        <path d="M100,100 L59.2,182.67 Q49.0,188.33 48.8,176.67 Z"/>
+        <path d="M100,100 L23.33,151.2 Q11.67,151.0 17.33,140.8 Z"/>
+        <path d="M100,100 L8.0,106.0 Q-2.0,100.0 8.0,94.0 Z"/>
+        <path d="M100,100 L17.33,59.2 Q11.67,49.0 23.33,48.8 Z"/>
+        <path d="M100,100 L48.8,23.33 Q49.0,11.67 59.2,17.33 Z"/>
+      </g>
+      <g class="face-group">
+        <circle cx="100" cy="100" r="58" fill="url(#fg0)"/>
+        <ellipse cx="68" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <ellipse cx="132" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <rect x="62" y="92" width="32" height="20" rx="6" fill="url(#lg0)"/>
+        <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lg0)"/>
+        <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+        <ellipse cx="71" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+        <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+        <path d="M 80 132 Q 100 144 120 132" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="content">
+    <div class="title-text">Pitch Pompei</div>
+    <div class="accent-text">Summer 2026</div>
+    <div class="label-text">Colegio Nuestra Señora de Pompei</div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 1: CUENTA ATRÁS (1-MIN CLOCK) ============ -->
+<div class="slide" id="slide-countdown">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+  <div class="content">
+
+    <svg id="clockSvg" viewBox="0 0 200 200" style="width: clamp(220px, 50vw, 420px); height: clamp(220px, 50vw, 420px); margin: 0 auto;">
+      <!-- outer ring -->
+      <circle cx="100" cy="100" r="92" fill="rgba(255,255,255,0.06)" stroke="#FFE9A8" stroke-width="3"/>
+      <!-- tick marks every 5 seconds (12 ticks) -->
+      <g id="ticks" stroke="#FFE9A8" stroke-width="2" opacity="0.5"></g>
+      <!-- progress arc (depletes as time passes) -->
+      <circle id="progressArc" cx="100" cy="100" r="84" fill="none" stroke="#FFC94B" stroke-width="6"
+        stroke-dasharray="527.8" stroke-dashoffset="0" transform="rotate(-90 100 100)" stroke-linecap="round"/>
+      <!-- center number -->
+      <text id="clockNumber" x="100" y="118" text-anchor="middle" font-family="'Courier New', monospace" font-weight="bold" font-size="64" fill="#FFF5E6">60</text>
+    </svg>
+
+    <div class="label-text" style="margin-top: 4vh;">Pitch Pompei · Summer 2026</div>
+
+    <div class="timer-controls" id="clockControls" style="margin-top: 4vh;">
+      <button class="timer-btn" onclick="startClockCountdown()">▶ Iniciar</button>
+    </div>
+  </div>
+  <div id="flashOverlay" class="flash-overlay"></div>
+</div>
+
+
+<!-- ============ SLIDE 2: ¿LISTO PARA LA AVENTURA? ============ -->
+<div class="slide" id="slide-listo">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+
+  <div class="sun-pos">
+    <svg class="sun" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="fg2" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="55%" stop-color="#FFD24C"/><stop offset="100%" stop-color="#F7B731"/></radialGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4665A"/><stop offset="100%" stop-color="#C0392B"/></linearGradient>
+      </defs>
+      <g fill="url(#fg2)">
+        <path d="M100,100 L94.0,8.0 Q100.0,-2.0 106.0,8.0 Z"/>
+        <path d="M100,100 L140.8,17.33 Q151.0,11.67 151.2,23.33 Z"/>
+        <path d="M100,100 L176.67,48.8 Q188.33,49.0 182.67,59.2 Z"/>
+        <path d="M100,100 L192.0,94.0 Q202.0,100.0 192.0,106.0 Z"/>
+        <path d="M100,100 L182.67,140.8 Q188.33,151.0 176.67,151.2 Z"/>
+        <path d="M100,100 L151.2,176.67 Q151.0,188.33 140.8,182.67 Z"/>
+        <path d="M100,100 L106.0,192.0 Q100.0,202.0 94.0,192.0 Z"/>
+        <path d="M100,100 L59.2,182.67 Q49.0,188.33 48.8,176.67 Z"/>
+        <path d="M100,100 L23.33,151.2 Q11.67,151.0 17.33,140.8 Z"/>
+        <path d="M100,100 L8.0,106.0 Q-2.0,100.0 8.0,94.0 Z"/>
+        <path d="M100,100 L17.33,59.2 Q11.67,49.0 23.33,48.8 Z"/>
+        <path d="M100,100 L48.8,23.33 Q49.0,11.67 59.2,17.33 Z"/>
+      </g>
+      <g class="face-group">
+        <circle cx="100" cy="100" r="58" fill="url(#fg2)"/>
+        <ellipse cx="68" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <ellipse cx="132" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <rect x="62" y="92" width="32" height="20" rx="6" fill="url(#lg2)"/>
+        <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lg2)"/>
+        <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+        <ellipse cx="71" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+        <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+        <!-- playful/excited open-mouth grin -->
+        <path d="M 78 130 Q 100 152 122 130 Q 100 142 78 130 Z" fill="#A9521E"/>
+        <path d="M 86 134 Q 100 142 114 134" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="content">
+    <div class="title-text">¿Estás listo</div>
+    <div class="accent-text">para la aventura?</div>
+    <div class="label-text">Pitch Pompei · Summer 2026</div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 3: YA VOLVEMOS ============ -->
+<div class="slide" id="slide-volvemos">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+
+  <div class="sun-pos">
+    <svg class="sun" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="fg3" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="55%" stop-color="#FFD24C"/><stop offset="100%" stop-color="#F7B731"/></radialGradient>
+      </defs>
+      <g fill="url(#fg3)">
+        <path d="M100,100 L94.0,8.0 Q100.0,-2.0 106.0,8.0 Z"/>
+        <path d="M100,100 L140.8,17.33 Q151.0,11.67 151.2,23.33 Z"/>
+        <path d="M100,100 L176.67,48.8 Q188.33,49.0 182.67,59.2 Z"/>
+        <path d="M100,100 L192.0,94.0 Q202.0,100.0 192.0,106.0 Z"/>
+        <path d="M100,100 L182.67,140.8 Q188.33,151.0 176.67,151.2 Z"/>
+        <path d="M100,100 L151.2,176.67 Q151.0,188.33 140.8,182.67 Z"/>
+        <path d="M100,100 L106.0,192.0 Q100.0,202.0 94.0,192.0 Z"/>
+        <path d="M100,100 L59.2,182.67 Q49.0,188.33 48.8,176.67 Z"/>
+        <path d="M100,100 L23.33,151.2 Q11.67,151.0 17.33,140.8 Z"/>
+        <path d="M100,100 L8.0,106.0 Q-2.0,100.0 8.0,94.0 Z"/>
+        <path d="M100,100 L17.33,59.2 Q11.67,49.0 23.33,48.8 Z"/>
+        <path d="M100,100 L48.8,23.33 Q49.0,11.67 59.2,17.33 Z"/>
+      </g>
+      <g class="face-group">
+        <circle cx="100" cy="100" r="58" fill="url(#fg3)"/>
+        <ellipse cx="68" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <ellipse cx="132" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <rect x="62" y="100" width="32" height="6" rx="3" fill="#A93226"/>
+        <rect x="106" y="100" width="32" height="6" rx="3" fill="#A93226"/>
+        <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+        <path d="M 88 133 Q 100 139 112 133" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <g id="zzzGroup">
+          <text x="148" y="50" font-family="Courier New, monospace" font-weight="bold" font-size="22" fill="#8FD6FF" class="zzz-letter zzz-1">z</text>
+          <text x="163" y="38" font-family="Courier New, monospace" font-weight="bold" font-size="22" fill="#8FD6FF" class="zzz-letter zzz-2">Z</text>
+          <text x="178" y="26" font-family="Courier New, monospace" font-weight="bold" font-size="22" fill="#8FD6FF" class="zzz-letter zzz-3">z</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="content">
+    <div class="title-text">Ya volvemos</div>
+    <div class="label-text">Pitch Pompei · Summer 2026</div>
+    <div class="pulse-dots" style="margin-top:3vh;"><span></span><span></span><span></span></div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 4: TE VAMOS A EXTRAÑAR ============ -->
+<div class="slide" id="slide-final">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+
+  <div class="sun-pos">
+    <svg class="sun" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="fg4" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="55%" stop-color="#FFD24C"/><stop offset="100%" stop-color="#F7B731"/></radialGradient>
+        <linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4665A"/><stop offset="100%" stop-color="#C0392B"/></linearGradient>
+      </defs>
+      <g fill="url(#fg4)">
+        <path d="M100,100 L94.0,8.0 Q100.0,-2.0 106.0,8.0 Z"/>
+        <path d="M100,100 L140.8,17.33 Q151.0,11.67 151.2,23.33 Z"/>
+        <path d="M100,100 L176.67,48.8 Q188.33,49.0 182.67,59.2 Z"/>
+        <path d="M100,100 L192.0,94.0 Q202.0,100.0 192.0,106.0 Z"/>
+        <path d="M100,100 L182.67,140.8 Q188.33,151.0 176.67,151.2 Z"/>
+        <path d="M100,100 L151.2,176.67 Q151.0,188.33 140.8,182.67 Z"/>
+        <path d="M100,100 L106.0,192.0 Q100.0,202.0 94.0,192.0 Z"/>
+        <path d="M100,100 L59.2,182.67 Q49.0,188.33 48.8,176.67 Z"/>
+        <path d="M100,100 L23.33,151.2 Q11.67,151.0 17.33,140.8 Z"/>
+        <path d="M100,100 L8.0,106.0 Q-2.0,100.0 8.0,94.0 Z"/>
+        <path d="M100,100 L17.33,59.2 Q11.67,49.0 23.33,48.8 Z"/>
+        <path d="M100,100 L48.8,23.33 Q49.0,11.67 59.2,17.33 Z"/>
+      </g>
+      <g class="face-group">
+        <circle cx="100" cy="100" r="58" fill="url(#fg4)"/>
+        <ellipse cx="68" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <ellipse cx="132" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <rect x="62" y="100" width="32" height="6" rx="3" fill="#A93226"/>
+        <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lg4)"/>
+        <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+        <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+        <path d="M 84 133 Q 100 141 116 133" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="content">
+    <div class="title-text">Gracias por venir</div>
+    <div class="accent-text">¡te vamos a extrañar!</div>
+    <div class="label-text">Pitch Pompei · Summer 2026</div>
+  </div>
+</div>
+
+<!-- ============ SLIDE 5: PITCH MODE ============ -->
+<div class="slide" id="slide-pitchmode">
+  <div class="scanlines"></div>
+  <div class="grid"></div>
+
+  <!-- pitch mode sun mascot, worry level changes with time -->
+  <div class="pitch-sun-wrap" id="pitchSunWrap">
+    <svg class="sun" viewBox="0 0 200 200">
+      <defs>
+        <radialGradient id="fgPitch" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#FFF3C4"/><stop offset="55%" stop-color="#FFD24C"/><stop offset="100%" stop-color="#F7B731"/></radialGradient>
+        <linearGradient id="lgPitch" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F4665A"/><stop offset="100%" stop-color="#C0392B"/></linearGradient>
+      </defs>
+      <g fill="url(#fgPitch)">
+        <path d="M100,100 L94.0,8.0 Q100.0,-2.0 106.0,8.0 Z"/>
+        <path d="M100,100 L140.8,17.33 Q151.0,11.67 151.2,23.33 Z"/>
+        <path d="M100,100 L176.67,48.8 Q188.33,49.0 182.67,59.2 Z"/>
+        <path d="M100,100 L192.0,94.0 Q202.0,100.0 192.0,106.0 Z"/>
+        <path d="M100,100 L182.67,140.8 Q188.33,151.0 176.67,151.2 Z"/>
+        <path d="M100,100 L151.2,176.67 Q151.0,188.33 140.8,182.67 Z"/>
+        <path d="M100,100 L106.0,192.0 Q100.0,202.0 94.0,192.0 Z"/>
+        <path d="M100,100 L59.2,182.67 Q49.0,188.33 48.8,176.67 Z"/>
+        <path d="M100,100 L23.33,151.2 Q11.67,151.0 17.33,140.8 Z"/>
+        <path d="M100,100 L8.0,106.0 Q-2.0,100.0 8.0,94.0 Z"/>
+        <path d="M100,100 L17.33,59.2 Q11.67,49.0 23.33,48.8 Z"/>
+        <path d="M100,100 L48.8,23.33 Q49.0,11.67 59.2,17.33 Z"/>
+      </g>
+      <g class="face-group">
+        <circle cx="100" cy="100" r="58" fill="url(#fgPitch)"/>
+        <ellipse cx="68" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+        <ellipse cx="132" cy="118" rx="14" ry="9" fill="#F4A37C" opacity="0.6"/>
+
+        <!-- CALM face (default, >50% time left) -->
+        <g id="pitchFaceCalm" class="pitch-face">
+          <rect x="62" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+          <ellipse cx="71" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <path d="M 80 132 Q 100 144 120 132" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- SLIGHTLY WORRIED face (last 60-30s) -->
+        <g id="pitchFaceWorried" class="pitch-face" style="display:none;">
+          <rect x="60" y="80" width="32" height="6" rx="3" fill="#A9521E" transform="rotate(10 76 83)"/>
+          <rect x="108" y="80" width="32" height="6" rx="3" fill="#A9521E" transform="rotate(-10 124 83)"/>
+          <rect x="62" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+          <ellipse cx="71" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <path d="M 82 134 Q 100 130 118 134" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- VERY WORRIED / NERVOUS face (last 30s) -->
+        <g id="pitchFaceVeryWorried" class="pitch-face" style="display:none;">
+          <!-- worried eyebrows: inner corners raised, outer corners lowered -->
+          <rect x="58" y="76" width="34" height="7" rx="3.5" fill="#A9521E" transform="rotate(-12 75 79)"/>
+          <rect x="108" y="76" width="34" height="7" rx="3.5" fill="#A9521E" transform="rotate(12 125 79)"/>
+          <rect x="62" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="106" y="92" width="32" height="20" rx="6" fill="url(#lgPitch)"/>
+          <rect x="94" y="99" width="12" height="5" rx="2.5" fill="#A93226"/>
+          <ellipse cx="71" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <ellipse cx="115" cy="98" rx="6" ry="3.5" fill="#fff" opacity="0.45"/>
+          <path id="pitchSweat" d="M 152 56 C 158 64, 164 72, 152 78 C 140 72, 146 64, 152 56 Z" fill="#8FD6FF" opacity="0.85"/>
+          <path id="pitchSweat2" d="M 48 62 C 53 69, 58 76, 48 81 C 38 76, 43 69, 48 62 Z" fill="#8FD6FF" opacity="0.75"/>
+          <!-- nervous wavy frown, slightly downturned -->
+          <path d="M 82 136 Q 91 132 100 135 Q 109 138 118 134" stroke="#A9521E" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+
+      </g>
+    </svg>
+  </div>
+
+  <div class="content">
+    <div class="title-text">Pitch Mode</div>
+    <div class="label-text">Pitch Pompei · Summer 2026</div>
+
+    <div class="pitch-input-row" id="pitchInputRow">
+      <label for="pitchMinutes">Minutos</label>
+      <input type="number" id="pitchMinutes" value="3" min="1" max="30">
+    </div>
+
+    <div class="pitch-display" id="pitchDisplay">03:00</div>
+    <div class="pitch-sub" id="pitchSub">PRESIONA INICIAR</div>
+
+    <div class="timer-controls" id="pitchControls" style="margin-top: 3vh;">
+      <button class="timer-btn" onclick="startPitchMode()">▶ Iniciar</button>
+    </div>
+  </div>
+  <div id="pitchFlashOverlay" class="flash-overlay"></div>
+</div>
+
+<!-- ============ WATERMARK (all slides) ============ -->
+<div class="watermark">Alex__dem0n</div>
+
+<!-- ============ NAV (auto-hides) ============ -->
+<div class="nav" id="navBar">
+  <button class="active" onclick="showSlide('title', this)">Título</button>
+  <button onclick="showSlide('countdown', this)">Cuenta atrás</button>
+  <button onclick="showSlide('listo', this)">¿Listo?</button>
+  <button onclick="showSlide('volvemos', this)">Ya volvemos</button>
+  <button onclick="showSlide('final', this)">Despedida</button>
+  <button onclick="showSlide('pitchmode', this)">Pitch Mode</button>
+  <button class="test-btn" onclick="event.stopPropagation(); testBeep();">🔊 Probar beep</button>
+</div>
+
+<script>
+  function showSlide(name, btn) {
+    document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+    document.getElementById('slide-' + name).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    resetNavTimer();
+  }
+
+  // ===== AUTO-HIDE NAV (and any .auto-hide controls, e.g. running timers) =====
+  const navBar = document.getElementById('navBar');
+  let navTimer;
+  function resetNavTimer() {
+    navBar.classList.remove('hidden');
+    document.querySelectorAll('.auto-hide').forEach(el => el.classList.remove('hidden'));
+    clearTimeout(navTimer);
+    navTimer = setTimeout(() => {
+      navBar.classList.add('hidden');
+      document.querySelectorAll('.auto-hide').forEach(el => el.classList.add('hidden'));
+    }, 3000);
+  }
+  document.addEventListener('mousemove', resetNavTimer);
+  document.addEventListener('click', resetNavTimer);
+  document.addEventListener('keydown', resetNavTimer);
+  resetNavTimer();
+
+  // ===== AUDIO (Web Audio API, no external files) =====
+  let audioCtx;
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+  }
+  function beep(freq = 880, duration = 0.12, volume = 0.5, type = 'sine') {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = volume;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+    osc.stop(ctx.currentTime + duration + 0.02);
+  }
+  function alarmSound(repeats = 4) {
+    for (let i = 0; i < repeats; i++) {
+      setTimeout(() => {
+        beep(1200, 0.4, 0.55, 'square');
+      }, i * 400);
+    }
+  }
+
+  // ===== TEST BEEP (from selector dock) =====
+  // Plays through every sound used across the slides so you can check volume/clarity
+  function testBeep() {
+    // last-10-seconds tick (clock) — escalating urgency
+    beep(900, 0.15, 0.5, 'square');
+    // minute-mark alert (pitch mode)
+    setTimeout(() => beep(700, 0.3, 0.5, 'triangle'), 400);
+    // last-30-seconds double beep (pitch mode)
+    setTimeout(() => {
+      beep(1000, 0.15, 0.55, 'square');
+      setTimeout(() => beep(1000, 0.15, 0.55, 'square'), 200);
+    }, 1000);
+    // final alarm (both slides)
+    setTimeout(() => alarmSound(3), 1700);
+  }
+
+  // ===========================================================
+  // SLIDE 1: CUENTA ATRÁS — 1 minute clock countdown
+  // ===========================================================
+  const TOTAL_SECONDS = 60;
+  const FULL_DASH = 527.8; // 2 * PI * r84
+  let clockInterval = null;
+  let clockRemaining = TOTAL_SECONDS;
+
+  const clockNumber = document.getElementById('clockNumber');
+  const progressArc = document.getElementById('progressArc');
+  const clockControls = document.getElementById('clockControls');
+  const flashOverlay = document.getElementById('flashOverlay');
+  const ticksGroup = document.getElementById('ticks');
+
+  // draw 12 tick marks (every 5 seconds)
+  for (let i = 0; i < 12; i++) {
+    const angle = (i / 12) * 2 * Math.PI - Math.PI / 2;
+    const x1 = 100 + Math.cos(angle) * 88;
+    const y1 = 100 + Math.sin(angle) * 88;
+    const x2 = 100 + Math.cos(angle) * 80;
+    const y2 = 100 + Math.sin(angle) * 80;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1.toFixed(2));
+    line.setAttribute('y1', y1.toFixed(2));
+    line.setAttribute('x2', x2.toFixed(2));
+    line.setAttribute('y2', y2.toFixed(2));
+    ticksGroup.appendChild(line);
+  }
+
+  function resetClockDisplay() {
+    clockRemaining = TOTAL_SECONDS;
+    clockNumber.textContent = clockRemaining;
+    clockNumber.classList.remove('urgent');
+    progressArc.classList.remove('urgent');
+    progressArc.setAttribute('stroke-dashoffset', 0);
+    flashOverlay.classList.remove('flash');
+  }
+
+  function startClockCountdown() {
+    clockControls.innerHTML = '<button class="timer-btn secondary" onclick="stopClockCountdown()">■ Detener</button>';
+    clockControls.classList.add('auto-hide');
+    resetClockDisplay();
+    resetNavTimer();
+
+    clockInterval = setInterval(() => {
+      clockRemaining--;
+
+      if (clockRemaining <= 10 && clockRemaining > 0) {
+        clockNumber.classList.add('urgent');
+        progressArc.classList.add('urgent');
+        // escalating urgency: pitch rises as time runs out, sharper square wave
+        const urgencyFreq = 700 + (10 - clockRemaining) * 40;
+        beep(urgencyFreq, 0.15, 0.55, 'square');
+      }
+
+      if (clockRemaining > 0) {
+        clockNumber.textContent = clockRemaining;
+        const offset = FULL_DASH * (1 - clockRemaining / TOTAL_SECONDS);
+        progressArc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+      } else {
+        clearInterval(clockInterval);
+        clockNumber.textContent = '0';
+        progressArc.setAttribute('stroke-dashoffset', FULL_DASH);
+        alarmSound(4);
+        flashOverlay.classList.add('flash');
+        clockControls.classList.remove('auto-hide');
+        clockControls.classList.add('hidden');
+
+        // auto-return to title slide after the flash finishes
+        setTimeout(() => {
+          const titleBtn = document.querySelector('.nav button[onclick*="title"]');
+          showSlide('title', titleBtn);
+          // reset clock for next time, after we've left the slide
+          setTimeout(() => {
+            clockControls.innerHTML = '<button class="timer-btn" onclick="startClockCountdown()">▶ Iniciar</button>';
+            resetClockDisplay();
+            clockControls.classList.remove('hidden');
+          }, 400);
+        }, 1500);
+      }
+    }, 1000);
+  }
+
+  function stopClockCountdown() {
+    clearInterval(clockInterval);
+    clockControls.classList.remove('auto-hide');
+    clockControls.innerHTML = '<button class="timer-btn" onclick="startClockCountdown()">▶ Iniciar</button>';
+    resetClockDisplay();
+    clockControls.classList.remove('hidden');
+    resetNavTimer();
+  }
+
+
+
+  // ===========================================================
+  // SLIDE 5: PITCH MODE — configurable timer with alerts
+  // ===========================================================
+  let pitchInterval = null;
+  let pitchTotalSeconds = 180;
+  let pitchRemaining = pitchTotalSeconds;
+  let lastMinuteMark = -1;
+
+  const pitchDisplay = document.getElementById('pitchDisplay');
+  const pitchSub = document.getElementById('pitchSub');
+  const pitchControls = document.getElementById('pitchControls');
+  const pitchInputRow = document.getElementById('pitchInputRow');
+  const pitchMinutesInput = document.getElementById('pitchMinutes');
+  const pitchFlashOverlay = document.getElementById('pitchFlashOverlay');
+  const pitchSlide = document.getElementById('slide-pitchmode');
+  const pitchSunWrap = document.getElementById('pitchSunWrap');
+  const pitchFaceCalm = document.getElementById('pitchFaceCalm');
+  const pitchFaceWorried = document.getElementById('pitchFaceWorried');
+  const pitchFaceVeryWorried = document.getElementById('pitchFaceVeryWorried');
+
+  // background colors for the final-minute red transition
+  const BG_NORMAL = 'linear-gradient(160deg, #2A0F4E 0%, #6B1F6E 35%, #C2447A 60%, #FF7A50 85%, #FFC94B 100%)';
+
+  function setPitchFace(face) {
+    pitchFaceCalm.style.display = 'none';
+    pitchFaceWorried.style.display = 'none';
+    pitchFaceVeryWorried.style.display = 'none';
+    pitchSunWrap.classList.remove('shaking');
+    if (face === 'calm') pitchFaceCalm.style.display = '';
+    if (face === 'worried') pitchFaceWorried.style.display = '';
+    if (face === 'veryworried') {
+      pitchFaceVeryWorried.style.display = '';
+      pitchSunWrap.classList.add('shaking');
+    }
+  }
+
+  function formatPitchTime(totalSec) {
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  }
+
+  function resetPitchDisplay() {
+    const mins = parseInt(pitchMinutesInput.value, 10) || 1;
+    pitchTotalSeconds = mins * 60;
+    pitchRemaining = pitchTotalSeconds;
+    lastMinuteMark = Math.ceil(pitchRemaining / 60);
+    pitchDisplay.textContent = formatPitchTime(pitchRemaining);
+    pitchDisplay.style.color = '#FFF5E6';
+    pitchSub.textContent = 'PRESIONA INICIAR';
+    pitchSlide.style.background = BG_NORMAL;
+    pitchFlashOverlay.classList.remove('flash');
+    setPitchFace('calm');
+  }
+
+  function startPitchMode() {
+    pitchControls.innerHTML = '<button class="timer-btn secondary" onclick="stopPitchMode()">■ Detener</button>';
+    pitchControls.classList.add('auto-hide');
+    pitchInputRow.style.display = 'none';
+    resetPitchDisplay();
+    pitchSub.textContent = 'EN CURSO';
+    resetNavTimer();
+
+    pitchInterval = setInterval(() => {
+      pitchRemaining--;
+
+      // minute-mark alert (every full minute that passes)
+      const currentMinuteMark = Math.ceil(pitchRemaining / 60);
+      if (pitchRemaining > 0 && currentMinuteMark < lastMinuteMark) {
+        lastMinuteMark = currentMinuteMark;
+        beep(700, 0.3, 0.5, 'triangle');
+      }
+
+      // at exactly 30 seconds left: a single double-beep alert (then quiet until 0)
+      if (pitchRemaining === 30) {
+        beep(1000, 0.15, 0.55, 'square');
+        setTimeout(() => beep(1000, 0.15, 0.55, 'square'), 200);
+      }
+
+      // worry level: calm > worried (last 60s) > very worried (last 30s)
+      if (pitchRemaining <= 30 && pitchRemaining > 0) {
+        setPitchFace('veryworried');
+      } else if (pitchRemaining <= 60 && pitchRemaining > 30) {
+        setPitchFace('worried');
+      } else if (pitchRemaining > 60) {
+        setPitchFace('calm');
+      }
+
+      // final minute: gradually turn background red
+      if (pitchRemaining <= 60 && pitchRemaining >= 0) {
+        const progress = (60 - pitchRemaining) / 60; // 0 -> 1 over the last minute
+        const redAmount = progress; // 0 to 1
+        // interpolate toward solid red
+        pitchSlide.style.background = `linear-gradient(160deg,
+          rgba(42,15,78,${1-redAmount}) 0%,
+          rgba(107,31,110,${1-redAmount}) 35%,
+          rgba(194,68,122,${0.6*(1-redAmount)}) 60%,
+          rgba(255,90,77,${0.4 + 0.6*redAmount}) 85%,
+          rgba(200,30,30,1) 100%), #C0392B`;
+        pitchDisplay.style.color = `rgb(${255}, ${Math.round(245 - 200*redAmount)}, ${Math.round(230 - 220*redAmount)})`;
+      }
+
+      if (pitchRemaining > 0) {
+        pitchDisplay.textContent = formatPitchTime(pitchRemaining);
+      } else {
+        clearInterval(pitchInterval);
+        pitchDisplay.textContent = '00:00';
+        pitchSub.textContent = '¡TIEMPO TERMINADO!';
+        pitchSlide.style.background = 'linear-gradient(160deg, #C0392B 0%, #A93226 100%)';
+        pitchFlashOverlay.classList.add('flash');
+        alarmSound(6);
+
+        pitchControls.classList.remove('auto-hide');
+        setTimeout(() => {
+          pitchControls.innerHTML = '<button class="timer-btn" onclick="restartPitchMode()">↻ Repetir</button>';
+          pitchControls.classList.remove('hidden');
+        }, 600);
+      }
+    }, 1000);
+  }
+
+  function stopPitchMode() {
+    clearInterval(pitchInterval);
+    pitchControls.classList.remove('auto-hide');
+    pitchControls.innerHTML = '<button class="timer-btn" onclick="startPitchMode()">▶ Iniciar</button>';
+    pitchInputRow.style.display = 'flex';
+    resetPitchDisplay();
+    pitchControls.classList.remove('hidden');
+    resetNavTimer();
+  }
+
+
+  function restartPitchMode() {
+    pitchControls.innerHTML = '<button class="timer-btn" onclick="startPitchMode()">▶ Iniciar</button>';
+    pitchInputRow.style.display = 'flex';
+    resetPitchDisplay();
+    pitchControls.classList.remove('hidden');
+  }
+
+  // initialize displays
+  pitchMinutesInput.addEventListener('input', resetPitchDisplay);
+  resetPitchDisplay();
+</script>
+
+
+</body>
+</html>
